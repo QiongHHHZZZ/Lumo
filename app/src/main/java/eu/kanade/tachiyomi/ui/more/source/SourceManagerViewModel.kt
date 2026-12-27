@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -55,6 +56,11 @@ class SourceManagerViewModel(
     private val currentDownloads = MutableStateFlow<Map<String, InstallStep>>(emptyMap())
 
     private val isRefreshing = MutableStateFlow(false)
+
+    /** 批量更新里还没轮到、等着的插件包名；用户点取消就从这里划掉，轮到它时直接跳过。 */
+    private val queuedUpdates = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    private var updateAllJob: Job? = null
 
     /** Which tab is showing: installed extensions, or what can still be installed. */
     val showInstalled = MutableStateFlow(true)
@@ -163,14 +169,28 @@ class SourceManagerViewModel(
      * 直接问 [ExtensionManager] 要待更新的清单，与搜索状态无关。
      */
     fun updateAll() {
-        viewModelScope.launch(Dispatchers.IO) {
-            getExtensions.subscribe()
+        if (updateAllJob?.isActive == true) return
+        updateAllJob = viewModelScope.launch(Dispatchers.IO) {
+            val updates = getExtensions.subscribe()
                 .first()
                 .updates
                 .filterIsInstance<Extension.Installed>()
-                .forEach { extension ->
+            if (updates.isEmpty()) return@launch
+            queuedUpdates.addAll(updates.map { it.pkgName })
+            currentDownloads.update { downloads ->
+                downloads + updates.associate { it.pkgName to InstallStep.Pending }
+            }
+            try {
+                for (extension in updates) {
+                    if (!queuedUpdates.remove(extension.pkgName)) continue
                     runInstallFlow(extension)
                 }
+            } finally {
+                queuedUpdates.clear()
+                currentDownloads.update { downloads ->
+                    downloads.filterValues { it != InstallStep.Pending }
+                }
+            }
         }
     }
 
@@ -232,6 +252,10 @@ class SourceManagerViewModel(
     }
 
     fun cancel(extension: Extension) {
+        if (queuedUpdates.remove(extension.pkgName)) {
+            currentDownloads.update { it - extension.pkgName }
+            return
+        }
         extensionManager.cancelInstallUpdateExtension(extension)
     }
 

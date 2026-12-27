@@ -99,7 +99,12 @@ class ExtensionInstaller(
                 step.value = InstallStep.Installing
                 installApk(downloadId, tmpFile, packageInfo, isUpdateForPrivatelyInstalled)
             } catch (e: Exception) {
-                if (e is CancellationException) throw e
+                if (e is CancellationException) {
+                    // 用户点了取消：让流程发出 Idle 收个尾，否则收集方会一直等下去，
+                    // 批量更新也会卡在这一项上，排后面的全都不动了。
+                    step.value = InstallStep.Idle
+                    throw e
+                }
                 logcat(LogPriority.INFO, e)
                 // 把原因带到界面上。光记日志等于没有反馈：用户点完安装什么都没看到，
                 // 分不清是网络问题、签名问题，还是按钮没生效。
@@ -112,8 +117,9 @@ class ExtensionInstaller(
 
         return step.asStateFlow()
             .onCompletion {
-                activeJobs.remove(extension.pkgName)
-                activeSteps.remove(downloadId)
+                // 只清理属于自己的那一份：同包名重新开始安装时，后者可能已经登记好了
+                if (activeJobs[extension.pkgName] === job) activeJobs.remove(extension.pkgName)
+                if (activeSteps[downloadId] === step) activeSteps.remove(downloadId)
                 job.cancel()
             }
     }
