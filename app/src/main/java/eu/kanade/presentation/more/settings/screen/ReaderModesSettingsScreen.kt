@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuViewBehaviourSettings
+import kotlinx.serialization.Serializable
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -22,6 +23,7 @@ import java.text.NumberFormat
  * The two viewers, each with its own copy of the same handful of choices, because a page comic and
  * a long strip need different answers.
  */
+@Serializable
 object ReaderModesSettingsScreen : SearchableSettings {
 
     @ReadOnlyComposable

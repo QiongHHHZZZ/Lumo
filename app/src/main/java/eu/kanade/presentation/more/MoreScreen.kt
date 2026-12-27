@@ -33,8 +33,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import app.luma.di.appGraph
-import cafe.adriel.voyager.core.screen.Screen as VoyagerScreen
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.more.settings.screen.SettingsMainScreen
@@ -58,7 +58,7 @@ fun MoreScreen(
     onClickCategories: () -> Unit,
     onClickExtensions: () -> Unit,
     onClickDataAndStorage: () -> Unit,
-    onClickSetting: (VoyagerScreen) -> Unit,
+    onClickSetting: (NavKey) -> Unit,
     onClickSettingsSearch: () -> Unit,
     onClickAbout: () -> Unit,
 ) {

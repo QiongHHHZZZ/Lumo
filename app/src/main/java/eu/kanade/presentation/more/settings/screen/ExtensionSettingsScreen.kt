@@ -20,6 +20,7 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.util.system.AuthenticatorUtil.authenticate
 import eu.kanade.tachiyomi.util.system.isShizukuInstalled
+import kotlinx.serialization.Serializable
 import mihon.domain.extension.model.ContentWarning
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
@@ -30,6 +31,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * allowed, and whether disabled sources stay hidden in library listings. These used to be split
  * across the Advanced and Browse settings screens, forcing two trips for one topic.
  */
+@Serializable
 object ExtensionSettingsScreen : SearchableSettings {
 
     @Composable

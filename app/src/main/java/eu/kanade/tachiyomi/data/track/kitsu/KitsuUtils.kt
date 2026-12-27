@@ -12,6 +12,7 @@ import app.luma.graphql.kitsu.type.ReleaseStatusEnum
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.kitsu.dto.KitsuUser
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
+import tachiyomi.domain.track.model.TrackDate
 
 internal fun Track.toKitsuStatus() = when (this.status) {
     Kitsu.READING -> LibraryEntryStatusEnum.CURRENT
@@ -56,8 +57,8 @@ internal fun KitsuFindLibMangaQuery.FindMangaById.toTrackSearch(trackId: Long): 
 
     return mangaFragment.toTrackSearch(trackId).apply {
         library_id = myLibraryEntry.id.toLong()
-        started_reading_date = myLibraryEntry.startedAt?.toEpochMilliseconds() ?: 0
-        finished_reading_date = myLibraryEntry.finishedAt?.toEpochMilliseconds() ?: 0
+        started_reading_date = myLibraryEntry.startedAt?.let(TrackDate::Moment)
+        finished_reading_date = myLibraryEntry.finishedAt?.let(TrackDate::Moment)
         status = myLibraryEntry.status.toLocalStatus()
         score = myLibraryEntry.rating?.toDouble() ?: 0.0
         last_chapter_read = myLibraryEntry.progress.toDouble()

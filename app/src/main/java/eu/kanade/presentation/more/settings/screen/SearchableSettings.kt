@@ -3,15 +3,14 @@ package eu.kanade.presentation.more.settings.screen
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
+import androidx.navigation3.runtime.NavKey
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScaffold
-import eu.kanade.presentation.util.LocalBackPress
+import mihon.core.navigation.LocalBackButtonVisibility
+import mihon.core.navigation.LocalNavigator
 
-interface SearchableSettings : Screen {
+interface SearchableSettings : NavKey {
 
     @Composable
     @ReadOnlyComposable
@@ -25,19 +24,16 @@ interface SearchableSettings : Screen {
     }
 
     @Composable
-    override fun Content() {
-        val handleBack = LocalBackPress.current
-        val navigator = LocalNavigator.currentOrThrow
-        // Fall back to popping the navigator when there is no back handler in scope, otherwise the
-        // screen renders without a back button at all.
-        val onBack: () -> Unit = if (handleBack != null) {
-            { handleBack.invoke() }
-        } else {
-            { navigator.pop() }
-        }
+    fun Content() {
+        val navigator = LocalNavigator.current
+        val backVisibility = LocalBackButtonVisibility.current
+
         PreferenceScaffold(
             titleRes = getTitleRes(),
-            onBackPressed = onBack,
+            onBackPressed = {
+                navigator.pop()
+                Unit
+            }.takeIf { backVisibility },
             actions = { AppBarAction() },
             itemsProvider = { getPreferences() },
         )

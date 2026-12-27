@@ -10,6 +10,7 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import kotlinx.serialization.Serializable
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -20,6 +21,7 @@ import java.text.NumberFormat
  * Colour work and e-ink. The high-quality renderer settings stay on the reader page itself, since
  * that switch has to remain reachable while its group is hidden.
  */
+@Serializable
 object ReaderAdvancedSettingsScreen : SearchableSettings {
 
     @ReadOnlyComposable

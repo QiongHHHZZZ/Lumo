@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import app.luma.di.appGraph
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuRenderingSettings
+import kotlinx.serialization.Serializable
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -20,6 +21,7 @@ import tachiyomi.presentation.core.util.collectAsState
  * ordinary settings, and that the page still opens — with the switch and an explanation — when it
  * is off.
  */
+@Serializable
 object ReaderHighQualitySettingsScreen : SearchableSettings {
 
     @ReadOnlyComposable

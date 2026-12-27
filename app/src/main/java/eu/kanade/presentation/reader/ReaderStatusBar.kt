@@ -187,10 +187,11 @@ private fun rememberClockText(): String {
     val formatter = remember(timeFormat, locale, is24HourSystem) {
         UiPreferences.timeFormat(timeFormat, locale.platformLocale, is24HourSystem)
     }
+    val timeZone = remember { context.appGraph.timeZoneContext.currentTimeZone() }
 
-    val text by produceState(Clock.System.now().toTimestampString(formatter), formatter) {
+    val text by produceState(Clock.System.now().toTimestampString(formatter, timeZone), formatter, timeZone) {
         while (true) {
-            value = Clock.System.now().toTimestampString(formatter)
+            value = Clock.System.now().toTimestampString(formatter, timeZone)
             delay(millisUntilNextMinute())
         }
     }

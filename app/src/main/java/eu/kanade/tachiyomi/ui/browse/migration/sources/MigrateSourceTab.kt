@@ -3,19 +3,16 @@ package eu.kanade.tachiyomi.ui.browse.migration.sources
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.MigrateSourceScreen
 import eu.kanade.presentation.components.TabContent
-import eu.kanade.tachiyomi.ui.browse.migration.manga.MigrateMangaScreen
-import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.MigrateMangaRoute
 import tachiyomi.i18n.MR
 
 @Composable
-fun Screen.migrateSourceTab(): TabContent {
-    val navigator = LocalNavigator.currentOrThrow
+fun migrateSourceTab(): TabContent {
+    val navigator = LocalNavigator.current
     val viewModel = metroViewModel<MigrateSourceViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -26,7 +23,7 @@ fun Screen.migrateSourceTab(): TabContent {
                 state = state,
                 contentPadding = contentPadding,
                 onClickItem = { source ->
-                    navigator.push(MigrateMangaScreen(source.id))
+                    navigator.push(MigrateMangaRoute(source.id))
                 },
                 onToggleSortingDirection = viewModel::toggleSortingDirection,
                 onToggleSortingMode = viewModel::toggleSortingMode,

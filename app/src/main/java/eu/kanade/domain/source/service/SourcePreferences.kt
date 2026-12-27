@@ -13,7 +13,7 @@ import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.preference.getEnumSet
 import tachiyomi.core.common.preference.getLongArray
 import tachiyomi.domain.library.model.LibraryDisplayMode
-import tachiyomi.source.local.LocalSource
+import tachiyomi.domain.manga.model.ContentRating
 
 @Inject
 @SingleIn(AppScope::class)
@@ -33,18 +33,29 @@ class SourcePreferences(
         LocaleHelper.getDefaultEnabledLanguages(),
     )
 
-    // The local source starts disabled because Lumo targets online script sources; users who
-    // keep manga on device can turn it back on from Browse -> Sources -> filter.
-    val disabledSources: Preference<Set<String>> = preferenceStore.getStringSet(
-        "hidden_catalogues",
-        setOf(LocalSource.ID.toString()),
-    )
+    val disabledSources: Preference<Set<String>> = preferenceStore.getStringSet("hidden_catalogues", emptySet())
+
+    val incognitoExtensions: Preference<Set<String>> = preferenceStore.getStringSet("incognito_extensions", emptySet())
 
     val pinnedSources: Preference<Set<String>> = preferenceStore.getStringSet("pinned_catalogues", emptySet())
+
+    val lastUsedSource: Preference<Long> = preferenceStore.getLong(
+        Preference.appStateKey("last_catalogue_source"),
+        -1,
+    )
+
+    // Which source the Browse tab opens directly. -1 means "not chosen yet".
+    val browseSourceId: Preference<Long> = preferenceStore.getLong("browse_source_id", -1L)
 
     val enabledContentWarnings: Preference<Set<ContentWarning>> = preferenceStore.getEnumSet(
         "enabled_content_warnings",
         setOf(ContentWarning.SAFE, ContentWarning.MIXED, ContentWarning.NSFW),
+    )
+
+    val maxContentRating: Preference<ContentRating> = preferenceStore.getEnum(
+        "max_content_rating",
+        // Mature may contain sexual content, which hiding NSFW extensions asks to keep out
+        if (ContentWarning.NSFW in enabledContentWarnings.get()) ContentRating.Adults else ContentRating.Teen,
     )
 
     val applyContentWarningsToInstalled: Preference<Boolean> = preferenceStore.getBoolean(
@@ -62,12 +73,11 @@ class SourcePreferences(
         SetMigrateSorting.Direction.ASCENDING,
     )
 
+    val hideInLibraryItems: Preference<Boolean> = preferenceStore.getBoolean("browse_hide_in_library_items", false)
+
     val extensionRepos: Preference<Set<String>> = preferenceStore.getStringSet("extension_repos", emptySet())
 
     val extensionUpdatesCount: Preference<Int> = preferenceStore.getInt("ext_updates_count", 0)
-
-    // Which source the Browse tab opens directly. -1 means "not chosen yet".
-    val browseSourceId: Preference<Long> = preferenceStore.getLong("browse_source_id", -1L)
 
     val trustedExtensions: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("trusted_extensions"),

@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import app.luma.di.appGraph
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+import kotlinx.serialization.Serializable
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -19,6 +20,7 @@ import tachiyomi.presentation.core.util.collectAsState
  * Group headings here name a subset of what the page title already covers, so they are deliberately
  * different words: "翻页与操作" on top, then the three parts inside.
  */
+@Serializable
 object ReaderControlsSettingsScreen : SearchableSettings {
 
     @ReadOnlyComposable

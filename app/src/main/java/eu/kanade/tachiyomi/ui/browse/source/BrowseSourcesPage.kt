@@ -18,15 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.coroutines.delay
 import eu.kanade.presentation.browse.SourceOptionsDialog
 import eu.kanade.presentation.browse.SourcesScreen
-import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import mihon.core.navigation.BrowseSourceRoute
+import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -40,7 +39,7 @@ fun BrowseSourcesPage(
     contentPadding: PaddingValues,
     snackbarHostState: SnackbarHostState,
 ) {
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     val viewModel = metroViewModel<SourcesViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val layoutDirection = LocalLayoutDirection.current
@@ -74,7 +73,7 @@ fun BrowseSourcesPage(
                 bottom = contentPadding.calculateBottomPadding(),
             ),
             onClickItem = { source, listing ->
-                navigator.push(BrowseSourceScreen(source.id, listing.query))
+                navigator.push(BrowseSourceRoute(source.id, listing.query))
             },
             onClickPin = viewModel::togglePin,
             onLongClickItem = viewModel::showSourceDialog,

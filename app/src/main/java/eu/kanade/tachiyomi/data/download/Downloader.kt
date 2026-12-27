@@ -26,7 +26,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -47,6 +49,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZoneContext
 import logcat.LogPriority
 import mihon.core.archive.ZipWriter
 import mihon.core.metro.AppCoroutineScope
@@ -88,6 +91,7 @@ class Downloader(
     private val getTracks: GetTracks,
     private val store: DownloadStore,
     private val notifier: DownloadNotifier,
+    private val timeZoneContext: TimeZoneContext,
 ) {
     /**
      * Queue where active downloads are kept.
@@ -453,7 +457,9 @@ class Downloader(
                     throw Exception(context.stringResource(MR.strings.page_list_empty_error))
                 }
                 // Don't trust index from source
-                val reIndexedPages = pages.mapIndexed { index, page -> Page(index, page.url, page.imageUrl, page.uri) }
+                val reIndexedPages = pages.mapIndexed { index, page ->
+                    Page(index, page.url, page.imageUrl, page.musicKey)
+                }
                 download.pages = reIndexedPages
                 reIndexedPages
             }
@@ -462,7 +468,7 @@ class Downloader(
 
             // Start downloading images, consider we can have downloaded images already
             coroutineScope {
-                pageList.forEach { page ->
+                pageList.forEachIndexed { index, page ->
                     slots.acquire()
                     // Released on completion, since a page canceled before it starts never runs its body
                     launch(Dispatchers.IO) {
@@ -476,7 +482,7 @@ class Downloader(
                             }
                         }
 
-                        getOrDownloadImage(page, download, tmpDir)
+                        getOrDownloadImage(page, index + 1, download, tmpDir)
                         notifier.onProgressChange(download)
                     }.invokeOnCompletion { slots.release() }
                 }
@@ -521,17 +527,18 @@ class Downloader(
      * Gets the image from the filesystem if it exists or downloads it otherwise.
      *
      * @param page the page to download.
+     * @param pageNumber the position of the page in the chapter, from 1.
      * @param download the download of the page.
      * @param tmpDir the temporary directory of the download.
      */
-    private suspend fun getOrDownloadImage(page: Page, download: Download, tmpDir: UniFile) {
+    private suspend fun getOrDownloadImage(page: Page, pageNumber: Int, download: Download, tmpDir: UniFile) {
         // If the image URL is empty, do nothing
         if (page.imageUrl == null) {
             return
         }
 
         val digitCount = (download.pages?.size ?: 0).toString().length.coerceAtLeast(3)
-        val filename = "%0${digitCount}d".format(Locale.ENGLISH, page.number)
+        val filename = "%0${digitCount}d".format(Locale.ENGLISH, pageNumber)
 
         // Try to find the image file
         val imageFile = tmpDir.listFiles()?.firstOrNull {
@@ -540,18 +547,18 @@ class Downloader(
 
         try {
             // If the image is already downloaded, do nothing. Otherwise download from network
-            val file = when {
-                imageFile != null -> imageFile
-                else -> copyImageFromCache(page.imageUrl!!, tmpDir, filename)
+            if (imageFile == null) {
+                val _ = copyImageFromCache(page.imageUrl!!, tmpDir, filename)
                     ?: downloadImage(page, download.source, tmpDir, filename)
             }
 
-            // When the page is ready, set page path, progress (just in case) and status
-            page.uri = file.uri
+            // When the page is ready, set progress (just in case) and status
             page.progress = 100
             page.status = Page.State.Ready
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
+            // A cancelled image call fails its read with an IOException
+            currentCoroutineContext().ensureActive()
             // Mark this page as error and allow to download the remaining
             page.progress = 0
             page.status = Page.State.Error(e)
@@ -692,7 +699,8 @@ class Downloader(
         dirname: String,
         tmpDir: UniFile,
     ) {
-        val zip = mangaDir.createFile("$dirname.cbz$TMP_DIR_SUFFIX")!!
+        val zip = mangaDir.createFile("$dirname.cbz$TMP_DIR_SUFFIX")
+            ?: throw Exception(context.stringResource(MR.strings.download_cbz_create_error))
         ZipWriter(context, zip).use { writer ->
             tmpDir.listFiles()?.forEach { file ->
                 writer.write(file)
@@ -725,6 +733,7 @@ class Downloader(
             urls,
             categories,
             source.name,
+            timeZoneContext.currentTimeZone(),
         )
 
         // Remove the old file
@@ -836,7 +845,11 @@ class Downloader(
         edit()
 
         if (wasRunning) {
-            if (queueState.value.isEmpty()) stopLocked() else startLocked()
+            if (queueState.value.isEmpty()) {
+                stopLocked()
+            } else {
+                val _ = startLocked()
+            }
         }
     }
 

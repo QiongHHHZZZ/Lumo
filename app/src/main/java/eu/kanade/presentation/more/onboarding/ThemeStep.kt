@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import app.luma.di.appGraph
-import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
 import tachiyomi.presentation.core.util.collectAsState
@@ -31,10 +30,7 @@ internal class ThemeStep : OnboardingStep {
         Column {
             AppThemeModePreferenceWidget(
                 value = themeMode,
-                onItemClick = {
-                    themeModePref.set(it)
-                    setAppCompatDelegateThemeMode(it)
-                },
+                onItemClick = { themeModePref.set(it) },
             )
 
             AppThemePreferenceWidget(

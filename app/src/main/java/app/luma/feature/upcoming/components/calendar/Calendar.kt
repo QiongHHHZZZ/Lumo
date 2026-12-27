@@ -22,13 +22,14 @@ import app.luma.core.designsystem.utils.isExpandedWidthWindow
 import app.luma.core.designsystem.utils.isMediumWidthWindow
 import com.cheonjaeung.compose.grid.SimpleGridCells
 import com.cheonjaeung.compose.grid.VerticalGrid
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minusMonth
 import kotlinx.datetime.plusMonth
 import kotlinx.datetime.toJavaDayOfWeek
+import kotlinx.datetime.toKotlinDayOfWeek
 import tachiyomi.presentation.core.components.material.padding
-import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 
@@ -73,12 +74,12 @@ private fun CalendarGrid(
 ) {
     val locale = LocalLocale.current.platformLocale
     val weekDays = remember(locale) {
-        val localeFirstDayOfWeek = WeekFields.of(locale).firstDayOfWeek.value
-        (0 until DAYS_OF_WEEK)
-            .map { DayOfWeek.of((localeFirstDayOfWeek - 1 + it) % DAYS_OF_WEEK + 1) }
+        val firstDayOfWeek = WeekFields.of(locale).firstDayOfWeek.toKotlinDayOfWeek()
+        DayOfWeek.entries.drop(firstDayOfWeek.ordinal) +
+            DayOfWeek.entries.take(firstDayOfWeek.ordinal)
     }
 
-    val emptyFieldCount = weekDays.indexOf(selectedYearMonth.firstDay.dayOfWeek.toJavaDayOfWeek())
+    val emptyFieldCount = weekDays.indexOf(selectedYearMonth.firstDay.dayOfWeek)
     val daysInMonth = selectedYearMonth.numberOfDays
 
     VerticalGrid(
@@ -91,7 +92,7 @@ private fun CalendarGrid(
     ) {
         weekDays.fastForEach { item ->
             Text(
-                text = item.getDisplayName(TextStyle.NARROW, locale),
+                text = item.toJavaDayOfWeek().getDisplayName(TextStyle.NARROW, locale),
                 textAlign = TextAlign.Center,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = FontSize,

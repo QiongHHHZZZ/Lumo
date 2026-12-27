@@ -18,17 +18,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import app.luma.feature.upcoming.components.UpcomingItem
 import app.luma.feature.upcoming.components.calendar.Calendar
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.relativeDateText
-import eu.kanade.presentation.util.isTabletUi
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
+import mihon.presentation.core.util.isTabletUi
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -96,7 +95,7 @@ private fun UpcomingToolbar(
     hasFilters: Boolean,
     onClickFilter: () -> Unit,
 ) {
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
 
     AppBar(
         title = stringResource(MR.strings.label_upcoming),
@@ -168,7 +167,7 @@ private fun UpcomingScreenSmallImpl(
         }
         items(
             items = items,
-            key = { "upcoming-${it.hashCode()}" },
+            key = { it.key },
             contentType = {
                 when (it) {
                     is UpcomingUIModel.Header -> "header"
@@ -220,7 +219,7 @@ private fun UpcomingScreenLargeImpl(
             FastScrollLazyColumn(state = listState) {
                 items(
                     items = items,
-                    key = { "upcoming-${it.hashCode()}" },
+                    key = { it.key },
                     contentType = {
                         when (it) {
                             is UpcomingUIModel.Header -> "header"

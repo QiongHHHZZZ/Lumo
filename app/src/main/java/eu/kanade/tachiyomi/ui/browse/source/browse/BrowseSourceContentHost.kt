@@ -2,11 +2,11 @@ package eu.kanade.tachiyomi.ui.browse.source.browse
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -15,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,21 +22,19 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.result.ResultEffect
 import app.luma.feature.migration.dialog.MigrateMangaDialog
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.BrowseSourceContent
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.tachiyomi.source.online.HttpSource
-import eu.kanade.tachiyomi.ui.category.CategoryScreen
-import eu.kanade.tachiyomi.ui.manga.MangaScreen
-import eu.kanade.tachiyomi.ui.webview.WebViewScreen
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import mihon.core.navigation.CategoryRoute
+import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.WebViewRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.roundedfilled.Favorite
@@ -58,14 +55,14 @@ fun BrowseSourceMangaList(
     columns: GridCells? = null,
 ) {
     val source = state.source ?: return
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
 
     val onWebViewClick: () -> Unit = f@{
         val httpSource = source as? HttpSource ?: return@f
         navigator.push(
-            WebViewScreen(
+            WebViewRoute(
                 url = httpSource.getHomeUrl(),
                 initialTitle = httpSource.name,
                 sourceId = httpSource.id,
@@ -81,7 +78,7 @@ fun BrowseSourceMangaList(
         snackbarHostState = snackbarHostState,
         contentPadding = contentPadding,
         onWebViewClick = onWebViewClick,
-        onMangaClick = { navigator.push(MangaScreen(it.id, true)) },
+        onMangaClick = { navigator.push(MangaRoute(it.id, true)) },
         onMangaLongClick = { manga ->
             scope.launch(Dispatchers.IO) {
                 val duplicates = viewModel.getDuplicateLibraryManga(manga)
@@ -155,7 +152,7 @@ fun BrowseSourceDialogs(
     viewModel: BrowseSourceViewModel,
     state: BrowseSourceViewModel.State,
 ) {
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     val onDismissRequest = { viewModel.setDialog(null) }
     when (val dialog = state.dialog) {
         is BrowseSourceViewModel.Dialog.Filter -> {
@@ -172,7 +169,7 @@ fun BrowseSourceDialogs(
                 duplicates = dialog.duplicates,
                 onDismissRequest = onDismissRequest,
                 onConfirm = { viewModel.addFavorite(dialog.manga) },
-                onOpenManga = { navigator.push(MangaScreen(it.id)) },
+                onOpenManga = { navigator.push(MangaRoute(it.id)) },
                 onMigrate = { viewModel.setDialog(BrowseSourceViewModel.Dialog.Migrate(dialog.manga, it)) },
             )
         }
@@ -182,7 +179,7 @@ fun BrowseSourceDialogs(
                 current = dialog.current,
                 target = dialog.target,
                 // Initiated from the context of [dialog.target] so we show [dialog.current].
-                onClickTitle = { navigator.push(MangaScreen(dialog.current.id)) },
+                onClickTitle = { navigator.push(MangaRoute(dialog.current.id)) },
                 onDismissRequest = onDismissRequest,
             )
         }
@@ -199,7 +196,7 @@ fun BrowseSourceDialogs(
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,
                 onDismissRequest = onDismissRequest,
-                onEditCategories = { navigator.push(CategoryScreen()) },
+                onEditCategories = { navigator.push(CategoryRoute) },
                 onConfirm = { include, _ ->
                     viewModel.changeMangaFavorite(dialog.manga)
                     viewModel.moveMangaToCategories(dialog.manga, include)
@@ -212,13 +209,11 @@ fun BrowseSourceDialogs(
 
 @Composable
 fun BrowseSourceSearchEvents(viewModel: BrowseSourceViewModel) {
-    LaunchedEffect(viewModel) {
-        BrowseSourceScreen.queryEvent.receiveAsFlow()
-            .collectLatest { event ->
-                when (event) {
-                    is BrowseSourceScreen.SearchType.Genre -> viewModel.searchGenre(event.txt)
-                    is BrowseSourceScreen.SearchType.Text -> viewModel.search(event.txt)
-                }
-            }
+    ResultEffect<BrowseSearchEvent> { event ->
+        if (event.genre) {
+            viewModel.searchGenre(event.query)
+        } else {
+            viewModel.search(event.query)
+        }
     }
 }

@@ -294,13 +294,13 @@ class MangaViewModel(
     }
         // Composition would otherwise build these on first read, on the main thread, for every new state
         .onEach {
-            it.processedChapters
-            it.chapterListItems
-            it.isAnySelected
-            it.selectedChapters
-            it.hasUnreadChapters
-            it.hasReadChapters
-            it.missingChapterCount
+            val _ = it.processedChapters
+            val _ = it.chapterListItems
+            val _ = it.isAnySelected
+            val _ = it.selectedChapters
+            val _ = it.hasUnreadChapters
+            val _ = it.hasReadChapters
+            val _ = it.missingChapterCount
         }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope + subscriberGate, subscriberGate.whileSubscribed(5.seconds), State.Loading)
@@ -332,8 +332,8 @@ class MangaViewModel(
                 fetchAllFromSource(
                     manga = manga,
                     manualFetch = false,
-                    fetchDetails = needRefreshInfo,
-                    fetchChapters = needRefreshChapter,
+                    updateDetails = needRefreshInfo,
+                    updateChapters = needRefreshChapter,
                 )
                 isRefreshingData.value = false
             }
@@ -346,8 +346,8 @@ class MangaViewModel(
             fetchAllFromSource(
                 manga = getMangaAndChapters.awaitManga(mangaId),
                 manualFetch = manualFetch,
-                fetchDetails = true,
-                fetchChapters = true,
+                updateDetails = true,
+                updateChapters = true,
             )
             isRefreshingData.value = false
         }
@@ -356,15 +356,15 @@ class MangaViewModel(
     private suspend fun fetchAllFromSource(
         manga: Manga,
         manualFetch: Boolean,
-        fetchDetails: Boolean,
-        fetchChapters: Boolean,
+        updateDetails: Boolean,
+        updateChapters: Boolean,
     ) {
         try {
             val update = updateMangaFromRemote(
                 source = sourceManager.getOrStub(manga.source),
                 manga = manga,
-                fetchDetails = fetchDetails,
-                fetchChapters = fetchChapters,
+                updateDetails = updateDetails,
+                updateChapters = updateChapters,
                 manualFetch = manualFetch,
             )
                 .getOrThrow()
@@ -781,7 +781,7 @@ class MangaViewModel(
         viewModelScope.launch {
             // The read state is written even if the screen closes, the tracking prompt isn't
             appScope.launch {
-                setReadStatus.await(
+                val _ = setReadStatus.await(
                     read = read,
                     chapters = chapters.toTypedArray(),
                 )
@@ -952,6 +952,16 @@ class MangaViewModel(
         }
     }
 
+    fun setChapterThumbnail(enabled: Boolean) {
+        val manga = successState?.manga ?: return
+        appScope.launch {
+            setMangaChapterFlags.awaitSetChapterThumbnail(
+                manga = manga,
+                flag = if (enabled) Manga.CHAPTER_THUMBNAIL_MASK else 0L,
+            )
+        }
+    }
+
     /**
      * Sets the sorting method and requests an UI update.
      * @param sort the sorting mode.
@@ -1064,7 +1074,6 @@ class MangaViewModel(
         data class SetFetchInterval(val manga: Manga) : Dialog
         data object RemoveFromLibrary : Dialog
         data object SettingsSheet : Dialog
-        data object TrackSheet : Dialog
         data object FullCover : Dialog
     }
 
@@ -1078,10 +1087,6 @@ class MangaViewModel(
 
     fun showSettingsDialog() {
         dialog.value = Dialog.SettingsSheet
-    }
-
-    fun showTrackDialog() {
-        dialog.value = Dialog.TrackSheet
     }
 
     fun showCoverDialog() {
@@ -1127,6 +1132,11 @@ class MangaViewModel(
         ) : State {
             val processedChapters by lazy {
                 chapters.applyFilters(manga).toList()
+            }
+
+            val chapterThumbnailRatio by lazy {
+                val ratios = chapters.mapNotNull { it.chapter.thumbnail?.aspectRatio }.sorted()
+                ratios.getOrNull(ratios.size / 2)?.coerceIn(0.5, 2.0)?.toFloat() ?: 1f
             }
 
             val isAnySelected by lazy {

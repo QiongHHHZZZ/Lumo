@@ -41,7 +41,6 @@
     <string name="information_no_downloads">هیچ داونلۆدێک نییە</string>
     <string name="action_filter">فلتەر</string>
     <string name="action_filter_unread">نەخوێندراو</string>
-    <string name="action_filter_empty">سڕینەوەی فلتەر</string>
     <string name="action_sort_latest_chapter">نوێترین چاپتەر</string>
     <string name="action_sort_chapter_fetch_date">بەرواری دەرچوون</string>
     <string name="action_global_search">گەڕانی گشتگیر</string>
@@ -54,6 +53,7 @@
     <string name="label_sources">سەرچاوەکان</string>
     <string name="information_no_recent_manga">هیچ مانگایەکت لەم دواییانە نەخوێندووەتەوە</string>
     <string name="label_extension_info">زانیاری زیادکراو</string>
+    <string name="label_help">یارمەتی</string>
     <string name="information_empty_library">تۆماری ڕابردووەکەت بەتاڵە</string>
     <string name="action_search_settings">گەڕان لە ناو سازکارییەکان</string>
     <string name="action_mark_as_unread">وەک نەخوێندراوێک ئاماژەی پێبکە</string>
@@ -78,8 +78,6 @@
     <string name="action_share">هاوبەشیکردن</string>
     <string name="action_save">خەزێنە کردن</string>
     <string name="action_reset">دووبارە سازکردنەوە</string>
-    <string name="action_undo">پەشیمان بوونەوە</string>
-    <string name="action_open_log">کردنەوەی تۆمار</string>
     <string name="action_restore">گەڕاندنەوە</string>
     <string name="action_webview_back">گەڕانەوە</string>
     <string name="action_webview_forward">بەرەو پێشەوە</string>
@@ -110,9 +108,11 @@
     <string name="action_oldest">کۆنترین</string>
     <string name="action_asc">بە پلە بەرزبوونەوە</string>
     <string name="app_not_available">بەرنامەکە بەردەست نییە</string>
+    <string name="pref_category_general">گشتی</string>
     <string name="pref_category_appearance">شێوە</string>
     <string name="pref_category_library">کۆکراوەکان</string>
     <string name="pref_category_reader">خوێنەرەوە</string>
+    <string name="pref_category_downloads">داونلۆدەکان</string>
     <string name="pref_category_tracking">بەدواداچوون</string>
     <string name="pref_category_advanced">سازکارییە ئاڵۆزەکان</string>
     <string name="pager_viewer">شێوازی لاپەڕەکان</string>
@@ -131,7 +131,7 @@
     <string name="rotation_force_portrait">باری ستوونی قوفڵکراو</string>
     <string name="color_filter_b_value">B</string>
     <string name="pref_category_reading_mode">دۆخی خوێندنەوە</string>
-    <string name="manga_added_library">کراوەتە ناو کۆکراوەکان</string>
+    <string name="pref_category_reading">سازکاری خوێندنەوە</string>
     <string name="gray_background">خۆڵەمێشی</string>
     <string name="rotation_type">جۆری خولانەوە</string>
     <string name="action_display_grid">تۆڕی پەستێنراو</string>
@@ -182,10 +182,12 @@
     <string name="notification_first_add_to_library">تکایە مانگا بۆ کۆکراوەکان زیاد بکە پێش کردنی ئەمە</string>
     <string name="snack_add_to_library">زیادکردنی مانگا بۆ کۆکراوەکان؟</string>
     <string name="ext_downloading">داونلۆدکردن</string>
+    <string name="label_downloaded_only">تەنها داونلۆدکراوەکان</string>
     <string name="automatic_background">ئۆتۆماتیک</string>
     <string name="l_nav">شێوە L</string>
     <string name="nav_zone_prev">پێشتر</string>
     <string name="vertical_plus_viewer">ستوونی بەردەوام</string>
+    <string name="pref_fullscreen">تەواوی شاشە</string>
     <string name="pref_read_with_volume_keys_inverted">دوگمەی دەنگی پێچەوانە</string>
     <string name="pref_read_with_long_tap">پیشاندان لە کاتی دەست لەسەر دانانی ماوە درێژ</string>
     <string name="tapping_inverted_horizontal">ئاسۆیی</string>
@@ -226,4 +228,8 @@
     <string name="action_remove_everything">لادانی هەمووشتێك</string>
     <string name="action_search_hint">گەڕان…</string>
     <string name="delete_category_confirmation">\?ڕەشبکەیتەوە \"%s\"ئایا ئەتەوێ کە بەشی</string>
+    <string name="action_filter_empty">سڕینەوەی فلتەر</string>
+    <string name="action_undo">پەشیمان بوونەوە</string>
+    <string name="action_open_log">کردنەوەی تۆمار</string>
+    <string name="manga_added_library">کراوەتە ناو کۆکراوەکان</string>
 </resources>

@@ -26,7 +26,6 @@ class GetApplicationReleaseTest {
         val release = Release(
             "r2000",
             "info",
-            "http://example.com/release_link",
             "http://example.com/release_link.apk",
         )
 
@@ -52,7 +51,6 @@ class GetApplicationReleaseTest {
         val release = Release(
             "v2.0.0",
             "info",
-            "http://example.com/release_link",
             "http://example.com/release_link.apk",
         )
 
@@ -78,7 +76,6 @@ class GetApplicationReleaseTest {
         val release = Release(
             "v1.0.0",
             "info",
-            "http://example.com/release_link",
             "http://example.com/release_link.apk",
         )
 

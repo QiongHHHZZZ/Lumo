@@ -2,9 +2,9 @@ package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.Preference
+import kotlinx.serialization.Serializable
+import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -15,6 +15,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * like navigation but were settings. It is now five destinations, each of which fits on about a
  * screen, and every row on this page does the same thing: open one of them.
  */
+@Serializable
 object SettingsReaderScreen : SearchableSettings {
 
     @ReadOnlyComposable
@@ -23,7 +24,7 @@ object SettingsReaderScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val navigator = LocalNavigator.currentOrThrow
+        val navigator = LocalNavigator.current
 
         return listOf(
             Preference.PreferenceGroup(

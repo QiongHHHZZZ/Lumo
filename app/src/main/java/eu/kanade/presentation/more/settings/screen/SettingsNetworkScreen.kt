@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import logcat.LogPriority
 import okhttp3.Headers
 import tachiyomi.core.common.util.system.logcat
@@ -41,6 +42,7 @@ import java.io.File
  * Network behaviour: cookie and WebView data clearing, DNS, proxy and user agent. These previously
  * lived inside Advanced, mixed in with developer tools and library actions.
  */
+@Serializable
 object SettingsNetworkScreen : SearchableSettings {
 
     @Composable

@@ -11,6 +11,7 @@ import app.luma.di.appGraph
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.more.settings.Preference
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -20,6 +21,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * Editing the category list lives one step away, so having these next to it keeps category work in
  * one place instead of split across two menus.
  */
+@Serializable
 object CategorySettingsScreen : SearchableSettings {
 
     @Composable

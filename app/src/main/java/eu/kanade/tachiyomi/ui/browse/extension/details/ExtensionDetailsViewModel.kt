@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.stateIn
 import logcat.LogPriority
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.source.model.legacyLang
 import kotlin.time.Duration.Companion.seconds
 
 @AssistedInject
@@ -73,7 +74,7 @@ class ExtensionDetailsViewModel(
                         { !it.enabled },
                         { item ->
                             item.source.name.takeIf { item.labelAsName }
-                                ?: LocaleHelper.getSourceDisplayName(item.source.lang, context).lowercase()
+                                ?: LocaleHelper.getSourceDisplayName(item.source.legacyLang, context).lowercase()
                         },
                     ),
                 )
