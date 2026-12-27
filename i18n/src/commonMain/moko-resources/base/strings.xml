@@ -29,6 +29,8 @@
     <string name="label_upcoming">Upcoming</string>
     <string name="label_recent_manga">History</string>
     <string name="label_sources">Sources</string>
+    <string name="browse_all_sources">All sources</string>
+    <string name="more_category_manage">Manage</string>
     <string name="label_backup">Backup and restore</string>
     <string name="label_data_storage">Data and storage</string>
     <string name="label_migration">Migrate</string>
@@ -706,6 +708,7 @@
     <string name="latest">Latest</string>
     <string name="popular">Popular</string>
     <string name="browse">Browse</string>
+    <string name="browse_home">Home</string>
     <string name="has_results">Has results</string>
     <string name="chapter_not_found">Chapter not found</string>
     <string name="local_invalid_format">Invalid chapter format</string>
@@ -1033,13 +1036,6 @@
     <string name="download_settings">Download settings</string>
     <string name="ext_available_tab">Available</string>
     <string name="ext_filter_languages">Filter by language</string>
-    <string name="extensionStoresScreen_searchGitHub">Find on GitHub</string>
-    <string name="extensionStoresScreen_searchGitHub_empty">No usable extension store found. Try other search terms, or add the address by hand.</string>
-    <string name="extensionStoresScreen_searchGitHub_note">These repositories are maintained by third parties. Only ones confirmed to contain an extension index are listed; check the description and star count before adding.</string>
-    <string name="extensionStoresScreen_searchGitHub_progress">Checking %1$d / %2$d repositories…</string>
-    <string name="extensionStoresScreen_searchGitHub_query">Search terms</string>
-    <string name="extensionStoresScreen_searchGitHub_search">Search</string>
-    <string name="extensionStoresScreen_searchGitHub_searching">Searching…</string>
     <string name="network_connection_header">Connection</string>
     <string name="network_data_header">Cache and sign-in state</string>
     <string name="pref_category_defaults">Default opening</string>

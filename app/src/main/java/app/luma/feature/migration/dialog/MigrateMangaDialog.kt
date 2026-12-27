@@ -22,7 +22,6 @@ import androidx.lifecycle.ViewModel
 import app.luma.domain.migration.models.MigrationFlag
 import app.luma.domain.migration.usecases.MigrateMangaUseCase
 import app.luma.feature.common.utils.getLabel
-import cafe.adriel.voyager.core.screen.Screen
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -47,7 +46,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 
 @Composable
-internal fun Screen.MigrateMangaDialog(
+internal fun MigrateMangaDialog(
     current: Manga,
     target: Manga,
     onClickTitle: () -> Unit,

@@ -1,10 +1,15 @@
 package eu.kanade.presentation.components
 
 import androidx.compose.foundation.basicMarquee
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -37,7 +42,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -212,9 +219,9 @@ fun AppBarActions(
                 onClick = it.onClick,
                 enabled = it.enabled,
             ) {
-                Icon(
+                AppBarIconTile(
                     imageVector = it.icon,
-                    tint = it.iconTint ?: LocalContentColor.current,
+                    tint = it.iconTint ?: MaterialTheme.colorScheme.primary,
                     contentDescription = it.title,
                 )
             }
@@ -236,8 +243,9 @@ fun AppBarActions(
             IconButton(
                 onClick = { showMenu = !showMenu },
             ) {
-                Icon(
-                    MaterialSymbols.Rounded.MoreVert,
+                AppBarIconTile(
+                    imageVector = MaterialSymbols.Rounded.MoreVert,
+                    tint = MaterialTheme.colorScheme.primary,
                     contentDescription = stringResource(MR.strings.action_menu_overflow_description),
                 )
             }
@@ -257,6 +265,31 @@ fun AppBarActions(
                 )
             }
         }
+    }
+}
+
+/**
+ * 顶栏图标沿用「更多」页的样式：圆角小方块 + 主色描边。
+ */
+@Composable
+private fun AppBarIconTile(
+    imageVector: ImageVector,
+    contentDescription: String?,
+    tint: Color,
+) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = imageVector,
+            tint = tint,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 
@@ -284,6 +317,14 @@ fun SearchToolbar(
     val searchFieldState = rememberTextFieldState(searchQuery.orEmpty())
     val currentOnChangeSearchQuery by rememberUpdatedState(onChangeSearchQuery)
     val searchOpen by rememberUpdatedState(searchQuery != null)
+    val currentOnClickCloseSearch by rememberUpdatedState(onClickCloseSearch)
+
+    // Closing the search bar should be one back gesture: first back closes search,
+    // second back leaves the screen. Without this, a swipe-back on a tab's root screen
+    // has no handler while the search field is open.
+    BackHandler(enabled = searchQuery != null) {
+        currentOnClickCloseSearch()
+    }
 
     LaunchedEffect(searchFieldState) {
         snapshotFlow { searchFieldState.text.toString() }
@@ -377,8 +418,9 @@ fun SearchToolbar(
                         IconButton(
                             onClick = onClick,
                         ) {
-                            Icon(
-                                MaterialSymbols.Rounded.Search,
+                            AppBarIconTile(
+                                imageVector = MaterialSymbols.Rounded.Search,
+                                tint = MaterialTheme.colorScheme.primary,
                                 contentDescription = stringResource(MR.strings.action_search),
                             )
                         }
@@ -401,8 +443,9 @@ fun SearchToolbar(
                                 focusRequester.requestFocus()
                             },
                         ) {
-                            Icon(
-                                MaterialSymbols.Rounded.Close,
+                            AppBarIconTile(
+                                imageVector = MaterialSymbols.Rounded.Close,
+                                tint = MaterialTheme.colorScheme.primary,
                                 contentDescription = stringResource(MR.strings.action_reset),
                             )
                         }

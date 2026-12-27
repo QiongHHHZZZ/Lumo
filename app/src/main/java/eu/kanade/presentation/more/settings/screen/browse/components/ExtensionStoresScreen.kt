@@ -1,23 +1,15 @@
 package eu.kanade.presentation.more.settings.screen.browse.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreScreenState
@@ -40,7 +32,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
  * 每次进这个页面第一眼看到的是按钮而不是仓库列表。而这两个动作是低频的：
  * 加过一次仓库之后，几乎不会再来点它们。
  *
- * 现在收成右下角一个按钮。点开后再选是手动填地址，还是去 GitHub 搜。
+ * 现在收成右下角一个按钮，点一下直接弹出填地址的窗口，一步到位。
  * 这样列表本身占满屏幕，动作仍然找得到——悬浮按钮是安卓上「新增」的常规位置，
  * 不需要学。
  */
@@ -48,7 +40,6 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 fun ExtensionStoresScreen(
     state: ExtensionStoreScreenState.Success,
     onClickCreate: () -> Unit,
-    onClickSearch: () -> Unit,
     onCopy: (ExtensionStore) -> Unit,
     onOpenWebsite: (ExtensionStore) -> Unit,
     onOpenDiscord: (ExtensionStore) -> Unit,
@@ -57,7 +48,6 @@ fun ExtensionStoresScreen(
     navigateUp: () -> Unit,
 ) {
     val lazyListState = rememberLazyListState()
-    var showAddOptions by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -77,7 +67,7 @@ fun ExtensionStoresScreen(
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { showAddOptions = true },
+                onClick = onClickCreate,
                 icon = {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Add,
@@ -110,42 +100,5 @@ fun ExtensionStoresScreen(
                 onClickDelete = onClickDelete,
             )
         }
-    }
-
-    if (showAddOptions) {
-        AlertDialog(
-            onDismissRequest = { showAddOptions = false },
-            title = { Text(text = stringResource(MR.strings.extensionStoresScreen_addStore_title)) },
-            text = {
-                Column {
-                    ListItem(
-                        headlineContent = {
-                            Text(text = stringResource(MR.strings.extensionStoresScreen_addStore_title))
-                        },
-                        supportingContent = {
-                            Text(text = stringResource(MR.strings.extensionStoresScreen_addStoreInput_inputLabel))
-                        },
-                        modifier = Modifier.clickable {
-                            showAddOptions = false
-                            onClickCreate()
-                        },
-                    )
-                    ListItem(
-                        headlineContent = {
-                            Text(text = stringResource(MR.strings.extensionStoresScreen_searchGitHub))
-                        },
-                        modifier = Modifier.clickable {
-                            showAddOptions = false
-                            onClickSearch()
-                        },
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showAddOptions = false }) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-            },
-        )
     }
 }

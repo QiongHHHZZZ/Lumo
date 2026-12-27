@@ -29,8 +29,8 @@ android {
     defaultConfig {
         applicationId = "app.lumo"
 
-        versionCode = 48
-        versionName = "0.0.1"
+        versionCode = 49
+        versionName = "0.0.2"
 
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
 

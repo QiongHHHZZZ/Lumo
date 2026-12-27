@@ -11,7 +11,6 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.screen.browse.components.ExtensionStoreConfirmDialog
 import eu.kanade.presentation.more.settings.screen.browse.components.ExtensionStoreCreateDialog
 import eu.kanade.presentation.more.settings.screen.browse.components.ExtensionStoreDeleteDialog
-import eu.kanade.presentation.more.settings.screen.browse.components.ExtensionStoreSearchDialog
 import eu.kanade.presentation.more.settings.screen.browse.components.ExtensionStoresScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.util.system.copyToClipboard
@@ -29,7 +28,6 @@ class ExtensionStoresScreen(
 
         val viewModel = metroViewModel<ExtensionStoresViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        val searchState by viewModel.searchState.collectAsStateWithLifecycle()
 
         LaunchedEffect(url) {
             url?.let { viewModel.addFromDeeplink(it) }
@@ -45,7 +43,6 @@ class ExtensionStoresScreen(
         ExtensionStoresScreen(
             state = successState,
             onClickCreate = { viewModel.showDialog(ExtensionStoreDialog.Create()) },
-            onClickSearch = viewModel::openSearch,
             onCopy = { context.copyToClipboard(it.indexUrl, it.indexUrl) },
             onOpenWebsite = { it.contact.website.let(context::openInBrowser) },
             onOpenDiscord = { it.contact.discord?.let(context::openInBrowser) },
@@ -53,21 +50,6 @@ class ExtensionStoresScreen(
             onClickRefresh = { viewModel.refreshRepos() },
             navigateUp = navigator::pop,
         )
-
-        searchState?.let { current ->
-            ExtensionStoreSearchDialog(
-                state = current,
-                onQueryChange = viewModel::updateSearchQuery,
-                onSearch = viewModel::runSearch,
-                onPick = { candidate ->
-                    // Picking one closes the search and asks for confirmation in the usual dialog,
-                    // so adding from search is the same action as typing the URL by hand.
-                    viewModel.closeSearch()
-                    viewModel.addFromDeeplink(candidate.indexUrl)
-                },
-                onDismissRequest = viewModel::closeSearch,
-            )
-        }
 
         when (val dialog = successState.dialog) {
             null -> {}

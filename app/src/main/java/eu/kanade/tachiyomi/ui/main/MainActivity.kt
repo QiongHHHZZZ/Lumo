@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
@@ -66,7 +65,6 @@ import eu.kanade.presentation.components.IndexingBannerBackgroundColor
 import eu.kanade.presentation.more.AppMigratingScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
-import eu.kanade.presentation.splash.SplashReveal
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
 import eu.kanade.tachiyomi.data.download.DownloadCache
@@ -132,10 +130,6 @@ class MainActivity : BaseActivity() {
 
     @Inject private lateinit var extensionManager: ExtensionManager
 
-    // Flipped once the system launch window is gone. SplashReveal waits for it
-    // so the "icon grows into the artwork" animation starts on a still frame.
-    private val splashHandedOff = mutableStateOf(false)
-
     private var navigator: Navigator? = null
 
     init {
@@ -145,13 +139,6 @@ class MainActivity : BaseActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         graph.inject(this)
         val isLaunch = savedInstanceState == null
-
-        // The launch window is left entirely to the platform: it is shown by the
-        // system and dismissed the moment this activity draws its first frame.
-        // Neither installSplashScreen() nor setKeepOnScreenCondition() is called
-        // on purpose - both reach into the decor view this early, and on this
-        // device (HONOR / Android 17) that has produced two different native
-        // NullPointerExceptions during launch.
 
         super.onCreate(savedInstanceState)
 
@@ -169,31 +156,7 @@ class MainActivity : BaseActivity() {
             return
         }
 
-        setComposeContent(
-            // Sits on top of everything for the first second of a cold start,
-            // taking the launch window's icon and growing it into the artwork.
-            overlay = {
-                if (isLaunch) {
-                    SplashReveal(handoff = splashHandedOff)
-                }
-            },
-        ) {
-            // The launch window stays on screen until this composition draws its
-            // first frame, so that one frame is kept as empty as possible: the
-            // picture in the overlay slot above is already cheap, and leaving the
-            // app itself out of it means the hand-over happens a whole screen
-            // build sooner. The app starts composing a frame later, behind the
-            // picture, which by then is already moving.
-            var launchFrameSent by remember { mutableStateOf(!isLaunch) }
-            if (!launchFrameSent) {
-                LaunchedEffect(Unit) {
-                    delay(LAUNCH_FRAME_HANDOVER_MS)
-                    splashHandedOff.value = true
-                    launchFrameSent = true
-                }
-                return@setComposeContent
-            }
-
+        setComposeContent {
             val appMigrating by isAppMigrating.collectAsState()
             val databaseMigrating by databaseRepository.isMigrating.collectAsState()
             val migrating = appMigrating || databaseMigrating
@@ -478,7 +441,6 @@ class MainActivity : BaseActivity() {
  * composing. Two frames at 60 Hz - enough for the frame to reach the screen,
  * small enough not to be felt.
  */
-private const val LAUNCH_FRAME_HANDOVER_MS = 32L
 
 private val MIGRATING_SCREEN_MIN_DURATION = 1.seconds
 private val APP_UPDATE_CHECK_INTERVAL = 6.hours

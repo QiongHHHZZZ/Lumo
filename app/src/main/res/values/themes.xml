@@ -578,17 +578,8 @@
 
     <!--== Splash Theme ==-->
     <!--
-        The launch window. On Android 12+ the platform ignores any artwork put
-        in android:windowBackground and draws this theme's background colour
-        with windowSplashScreenAnimatedIcon floating in the middle; before 12
-        the compat library does the same thing with a view of its own. Either
-        way the user sees a flat colour and one icon.
-
-        That is only the first half. SplashReveal.kt picks the same icon up on
-        the very first drawn frame - same size, same place - and grows it into
-        the full illustration, so the hand-off reads as the icon opening up
-        rather than one screen replacing another. Both halves must agree on the
-        colour, or the seam shows.
+        Launch window: the platform's own icon on the splash backdrop, with no
+        custom reveal animation on top. The app's first drawn frame takes over.
     -->
     <!--
       Launch window. Deliberately NOT a descendant of core-splashscreen's

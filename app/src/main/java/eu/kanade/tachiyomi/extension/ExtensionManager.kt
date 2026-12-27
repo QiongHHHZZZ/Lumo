@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -270,7 +271,7 @@ class ExtensionManager(
      * @param extension The extension to be installed.
      */
     fun installExtension(extension: Extension.Available): Flow<InstallStep> {
-        return installer.downloadAndInstall(extension)
+        return installer.downloadAndInstall(extension).takeUntilTerminal()
     }
 
     /**
@@ -283,7 +284,17 @@ class ExtensionManager(
     fun updateExtension(extension: Extension.Installed): Flow<InstallStep> {
         val update = extension.findUpdate(availableExtensionListFlow.value) ?: return emptyFlow()
         val isUpdateForPrivatelyInstalled = !extension.isShared
-        return installer.downloadAndInstall(update, isUpdateForPrivatelyInstalled)
+        return installer.downloadAndInstall(update, isUpdateForPrivatelyInstalled).takeUntilTerminal()
+    }
+
+    /**
+     * The installer exposes its progress as a StateFlow, which never completes on its own.
+     * Ending the flow at a terminal step lets callers (including "update all") move on to the
+     * next extension instead of waiting forever on the first one.
+     */
+    private fun Flow<InstallStep>.takeUntilTerminal(): Flow<InstallStep> = transformWhile { step ->
+        emit(step)
+        step != InstallStep.Installed && step !is InstallStep.Error && step != InstallStep.Idle
     }
 
     fun cancelInstallUpdateExtension(extension: Extension) {

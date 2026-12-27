@@ -21,8 +21,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -48,6 +50,11 @@ class SourcesViewModel(
 
     private val dialog = MutableStateFlow<Dialog?>(null)
 
+    private val refreshTrigger = MutableStateFlow(0L)
+
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing
+
     private val enabledSources = getEnabledSources.subscribe()
         .catch {
             logcat(LogPriority.ERROR, it)
@@ -62,19 +69,28 @@ class SourcesViewModel(
         .map { list -> list.associate { (source, count) -> source.id to count } }
         .catch { emit(emptyMap()) }
 
-    val state: StateFlow<State> = combine(
-        enabledSources,
-        dialog,
-        favoriteCounts,
-    ) { sources, dialog, counts ->
-        State(
-            dialog = dialog,
-            isLoading = false,
-            items = toSourceUiModels(sources, counts),
-        )
-    }
+    val state: StateFlow<State> = refreshTrigger
+        .flatMapLatest {
+            combine(
+                enabledSources,
+                dialog,
+                favoriteCounts,
+            ) { sources, dialog, counts ->
+                State(
+                    dialog = dialog,
+                    isLoading = false,
+                    items = toSourceUiModels(sources, counts),
+                )
+            }
+        }
+        .onEach { _isRefreshing.value = false }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), State())
+
+    fun refresh() {
+        _isRefreshing.value = true
+        refreshTrigger.update { it + 1 }
+    }
 
     private fun toSourceUiModels(
         sources: List<Source>,

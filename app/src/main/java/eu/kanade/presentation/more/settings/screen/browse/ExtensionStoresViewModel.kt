@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more.settings.screen.browse
 
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.AppScope
@@ -35,15 +34,9 @@ class ExtensionStoresViewModel(
     private val removeExtensionStore: RemoveExtensionStore,
     private val updateExtensionStores: UpdateExtensionStores,
     private val extensionManager: ExtensionManager,
-    private val gitHubStoreSearch: GitHubStoreSearch,
 ) : ViewModel() {
 
     private val dialog = MutableStateFlow<ExtensionStoreDialog?>(null)
-
-    /** The GitHub search dialog's own state; null while it is closed. */
-    private val search = MutableStateFlow<StoreSearchState?>(null)
-
-    val searchState: StateFlow<StoreSearchState?> = search
 
     val state: StateFlow<ExtensionStoreScreenState> = combine(
         getExtensionStores.subscribe(),
@@ -125,39 +118,6 @@ class ExtensionStoresViewModel(
     fun dismissDialog() {
         dialog.update { null }
     }
-
-    // region GitHub search
-
-    fun openSearch() {
-        search.value = StoreSearchState()
-    }
-
-    fun closeSearch() {
-        search.value = null
-    }
-
-    fun updateSearchQuery(query: String) {
-        search.update { it?.copy(query = query) ?: StoreSearchState(query = query) }
-    }
-
-    /**
-     * Runs one search. GitHub's anonymous search allows ten requests a minute, so this is a button
-     * the user presses rather than something that runs as they type.
-     */
-    fun runSearch() {
-        val current = search.value ?: return
-        if (current.running) return
-        search.update { it?.copy(running = true, results = emptyList(), checked = 0, total = 0) }
-
-        viewModelScope.launch {
-            val results = gitHubStoreSearch.search(current.query) { checked, total ->
-                search.update { it?.copy(checked = checked, total = total) }
-            }
-            search.update { it?.copy(running = false, results = results) }
-        }
-    }
-
-    // endregion
 }
 
 sealed class ExtensionStoreDialog {
@@ -193,10 +153,8 @@ private fun Throwable.toUserMessage(): String {
 
 sealed class ExtensionStoreScreenState {
 
-    @Immutable
     data object Loading : ExtensionStoreScreenState()
 
-    @Immutable
     data class Success(
         val stores: List<ExtensionStore>,
         val dialog: ExtensionStoreDialog? = null,
@@ -204,29 +162,5 @@ sealed class ExtensionStoreScreenState {
 
         val isEmpty: Boolean
             get() = stores.isEmpty()
-    }
-}
-
-/**
- * What the GitHub search dialog is doing.
- *
- * [checked] and [total] are counts of *repositories probed*, not search results: verification is
- * the slow half, and a bar that moves only when the search request returns would sit still for the
- * whole of it.
- */
-@Immutable
-data class StoreSearchState(
-    val query: String = DEFAULT_QUERY,
-    val running: Boolean = false,
-    val checked: Int = 0,
-    val total: Int = 0,
-    val results: List<StoreCandidate> = emptyList(),
-) {
-    companion object {
-        /**
-         * The words that actually appear in the names of extension stores. @see GitHubStoreSearch
-         * for why there is no list of known stores instead.
-         */
-        const val DEFAULT_QUERY = "tachiyomi extension in:name,description,readme"
     }
 }

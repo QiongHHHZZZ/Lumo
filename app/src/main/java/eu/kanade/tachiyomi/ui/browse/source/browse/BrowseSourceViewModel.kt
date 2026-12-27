@@ -148,6 +148,20 @@ class BrowseSourceViewModel(
         return if (columns == 0) GridCells.Adaptive(128.dp) else GridCells.Fixed(columns)
     }
 
+    /**
+     * Home page grid: same rule as [getColumnsPreference], but the automatic size is smaller so a
+     * phone shows more covers per row.
+     */
+    fun getHomeColumnsPreference(orientation: Int): GridCells {
+        val isLandscape = orientation == Configuration.ORIENTATION_LANDSCAPE
+        val columns = if (isLandscape) {
+            libraryPreferences.landscapeColumns
+        } else {
+            libraryPreferences.portraitColumns
+        }.get()
+        return if (columns == 0) GridCells.Adaptive(80.dp) else GridCells.Fixed(columns)
+    }
+
     fun resetFilters() {
         val source = source ?: return
         state.update { it.copy(filters = source.getFilterList()) }

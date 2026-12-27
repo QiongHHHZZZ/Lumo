@@ -66,6 +66,9 @@ class SourcePreferences(
 
     val extensionUpdatesCount: Preference<Int> = preferenceStore.getInt("ext_updates_count", 0)
 
+    // Which source the Browse tab opens directly. -1 means "not chosen yet".
+    val browseSourceId: Preference<Long> = preferenceStore.getLong("browse_source_id", -1L)
+
     val trustedExtensions: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("trusted_extensions"),
         emptySet(),
