@@ -243,6 +243,9 @@
     <string name="notification_first_add_to_library">请先将作品添加到书架</string>
     <string name="file_select_cover">选择封面图片</string>
     <string name="file_select_backup">选择备份文件</string>
+    <string name="update_check_new_version">发现新版本</string>
+    <string name="update_check_changelog">更新内容</string>
+    <string name="update_check_download_failed">下载失败，请检查网络后重试</string>
     <string name="update_check_confirm">下载</string>
     <string name="update_check_no_new_updates">没有新版本</string>
     <string name="update_check_notification_update_available">有新版本！</string>

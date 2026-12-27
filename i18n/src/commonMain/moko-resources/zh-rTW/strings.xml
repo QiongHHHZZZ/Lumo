@@ -135,6 +135,9 @@
     <string name="set_as_cover">設為封面</string>
     <string name="cover_updated">已更新封面</string>
     <string name="copy">副本</string>
+    <string name="update_check_new_version">發現新版本</string>
+    <string name="update_check_changelog">更新內容</string>
+    <string name="update_check_download_failed">下載失敗，請檢查網路後重試</string>
     <string name="update_check_confirm">下載</string>
     <string name="update_check_no_new_updates">沒有可用的更新</string>
     <string name="update_check_notification_update_available">有可用的更新！</string>

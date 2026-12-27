@@ -918,6 +918,9 @@
     <string name="file_null_uri_error">No file selected</string>
 
     <!--UpdateCheck-->
+    <string name="update_check_new_version">New version available</string>
+    <string name="update_check_changelog">What\'s new</string>
+    <string name="update_check_download_failed">Download failed. Check your network and try again.</string>
     <string name="update_check_confirm">Download</string>
     <string name="update_check_skip">Skip this version</string>
     <string name="update_check_skip_title">Skip %s?</string>

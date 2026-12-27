@@ -50,9 +50,25 @@ jobs:
           find app/build/outputs/apk/release -name '*.apk' -exec cp {} release-apks/ \;
           ls -lh release-apks/
 
+      - name: 生成更新说明
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v ver="$VERSION" '
+            /^## \[/ {
+              if (found) exit
+              if (index($0, "[" ver "]") > 0) { found = 1; next }
+            }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "暂无更新说明，详情见 CHANGELOG.md" > release-notes.md
+          fi
+          cat release-notes.md
+
       - name: 发布
         uses: softprops/action-gh-release@v2
         with:
           files: release-apks/*.apk
-          generate_release_notes: true
+          body_path: release-notes.md
           draft: false
